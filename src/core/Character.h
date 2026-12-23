@@ -8,7 +8,7 @@ namespace livliv {
 class Character {
 public:
 	Puppet puppet;
-	Params params;                 // 利用側が決める値 (待機が動いている間は、待機が受け持つ値は使われない)
+	Params params;                 // 利用側が決める値 (待機が動いている間は、既定値との差が待機の動きに足される)
 	bool idle = true;
 	double bodyMotion = 1;         // 体の動きの量 (0〜1)
 	double talkMotion = 1;         // 話しているときの頭の動きの量 (0 で口だけ)

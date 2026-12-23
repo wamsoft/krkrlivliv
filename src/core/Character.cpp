@@ -100,7 +100,7 @@ void Character::update(double dt) {
 	auto& E = puppet.expr; Params P = params; inRange(P);
 	idler.blinkRate = factor(puppet.tuning.blink); idler.hold = puppet.touching();
 	if (idle) {
-		if (idleGap) { idler.resume(P, clock); idleGap = false; }
+		if (idleGap) { idler.resume(Params(), clock); idleGap = false; }
 		bool showing = false; for (const auto& e : E) showing = showing || e.second > 0.02;
 		idler.busy = actions.busy() || wasMouth > 0.05; idler.faceFree = exprId.empty() && !showing && !puppet.reacting();
 		idler.apply(P, clock, dt);

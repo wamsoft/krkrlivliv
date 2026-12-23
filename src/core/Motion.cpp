@@ -38,10 +38,11 @@ double sampleTrack(const Track& k, double t) {
 
 // ---------------------------------------------------------------- 待機
 void Idle::apply(Params& P, double t, double dt) {
+	const Params base = P, rest;    // 利用側が決めた値は、既定値との差を待機の動きに足す
 	live(own, t, dt);
 	const double x = resuming ? clamp01((t - resumeT) / 0.4) : 1, w = x * x * (3 - 2 * x);
 	if (w >= 1) resuming = false;
-	for (auto k : IDLE_KEY) P.*k = resuming ? from.*k + (own.*k - from.*k) * w : own.*k;
+	for (auto k : IDLE_KEY) P.*k = (resuming ? from.*k + (own.*k - from.*k) * w : own.*k) + (base.*k - rest.*k);
 	P.smile = max(P.smile, own.smile);
 }
 void Idle::resume(const Params& f, double t) {
