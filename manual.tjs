@@ -1,0 +1,228 @@
+/**
+ * LivLiv 形式の 2.5D キャラクターを動かして描く。
+ * 座標は特に断りがない限り描画先 ( Canvas ) のピクセル座標で、左上が原点。
+ * モデルを読み込む前に、モデルが要るメソッドを呼ぶと例外になる。
+ */
+class LivLivPlayer {
+
+    /**
+     * コンストラクタ
+     */
+    function LivLivPlayer();
+
+    /**
+     * この本体で描画できるか ( OpenGL ES 版または SDL_GPU 版の本体で真 )
+     */
+    function available();
+
+    /**
+     * モデルを読み込む。失敗すると例外になり、前のモデルはそのまま残る
+     * @param storage model.json または .livliv ( ZIP ) のストレージ名
+     */
+    function load(storage);
+
+    /**
+     * モデルを破棄する
+     */
+    function clear();
+
+    /**
+     * 同じモデルの LivLivPlayer をもう 1 つ作る。画像は共有し、姿勢と表情は初めの状態になる
+     * @return 新しい LivLivPlayer
+     */
+    function clone();
+
+    /** モデルを読み込んでいるか */
+    property loaded { getter; }
+    /** 読み込んだストレージ名 */
+    property storage { getter; }
+    /** 表示名に使う言語 ( "ja" "en" など )。load の前に設定する。既定は "ja" */
+    property language { getter; setter; }
+    /** モデルの名前 */
+    property name { getter; }
+    /** モデルの作者 */
+    property author { getter; }
+    /** モデルのライセンス名 */
+    property license { getter; }
+    /** モデルのライセンスの本文 */
+    property licenseText { getter; }
+    /** モデルの原画の幅 */
+    property width { getter; }
+    /** モデルの原画の高さ */
+    property height { getter; }
+    /** 全身のモデルか */
+    property fullBody { getter; }
+    /** 読み込み時の警告 ( 文字列の配列 ) */
+    property warnings { getter; }
+
+    /**
+     * モデルの座標での枠を得る
+     * @param mode "frame" ( 既定 ) / "whole" ( 全身 ) / "knee" ( 膝上 )
+     * @return %[left, top, width, height]
+     */
+    function getFrame(mode = "frame");
+
+    /**
+     * モデルの座標から描画先への変換を設定する
+     * x' = m11*x + m12*y + m13、y' = m21*x + m22*y + m23
+     */
+    function setMatrix(m11, m12, m13, m21, m22, m23);
+
+    /**
+     * 枠に収まる変換を設定する。縦横比は保ち、左右は中央、上下は下辺に揃える
+     * @param mode getFrame と同じ
+     */
+    function fit(left, top, width, height, mode = "frame");
+
+    /**
+     * 立ち位置のずれと大きさを設定する ( モデルの座標 )
+     */
+    function setMove(x, y, scale = 1);
+
+    /**
+     * 時間を進める
+     * @param tick ミリ秒。1 回で進むのは最大 1000
+     */
+    function progress(tick);
+
+    /**
+     * 画像を GPU へ送る。呼ばなければ最初の render で送る
+     */
+    function prepare();
+
+    /**
+     * 画像を GPU へ送り直す。描画デバイスを切り替えて中身が失われたときに呼ぶ
+     */
+    function restoreTextures();
+
+    /**
+     * いま描いている Canvas へ描く。
+     * 描画デバイスの onDraw か GLCompositor.capture のコールバックの中で呼ぶ
+     * @return 描けたら真。描画中の Canvas が無ければ偽
+     */
+    function render();
+
+    /**
+     * 髪などの揺れを止めて初めの状態に戻す
+     */
+    function resetPhysics();
+
+    /** パラメータの一覧 ( %[name, min, max, value] の配列。value は既定値 ) */
+    property parameters { getter; }
+
+    /**
+     * パラメータの元の値を設定する。待機や動作の動きはこの値に足される。知らない名前は例外になる
+     * @param name angleX / eyeBallX / mouthOpen など ( parameters を参照 )
+     */
+    function setParameter(name, value);
+    /** setParameter で設定した値を得る */
+    function getParameter(name);
+    /** 動きを足したあとの、実際に表示している値を得る */
+    function getShownParameter(name);
+
+    /**
+     * 動きや陰影の効き具合を設定する。value を省くとモデルの既定に戻る
+     * @param name turn nod hair hairFront hairBack hairSway hairRest blink expr mouth breath gaze fringe
+     *   parts partsEar partsCheek partsMass lashBounce shading bangsShadow relief fullBodyWave hairWave
+     *   talkCoupling eyeJelly eyeShine
+     * @return 名前が正しければ真
+     */
+    function setTuning(name, value);
+    /** 効き具合を得る。決まっていなければ void */
+    function getTuning(name);
+
+    /** 表情の一覧 ( %[id, label] の配列 ) */
+    property expressions { getter; }
+    /**
+     * 表情を変える
+     * @param id 表情の id。void で元に戻す
+     * @param weight 強さ 0〜1
+     * @param speed 切り替えの速さの倍率
+     * @param blink 真なら瞬きに合わせて切り替える
+     * @return その表情があれば真
+     */
+    function setExpression(id, weight = 1, speed = 1, blink = false);
+    /** いまの表情の id */
+    property expression { getter; }
+
+    /** 動作の名前の配列 */
+    property actions { getter; }
+    /**
+     * 動作をさせる
+     * @return その動作があれば真
+     */
+    function act(name, strength = 1);
+    /** 動作中か */
+    property acting { getter; }
+    /** 瞬きをさせる */
+    function blink();
+
+    /** 着せ替えなどの切り替えの一覧 ( %[id, group, label, on, initial] の配列 ) */
+    property toggles { getter; }
+    /**
+     * 切り替えを変える。同じ group の中では 1 つだけが有効になる
+     * @param instant 真なら徐々に変えず、すぐに変える
+     * @return その id があれば真
+     */
+    function setToggle(id, on, instant = false);
+
+    /** 部位の一覧 ( %[id, name, visible] の配列 ) */
+    property layers { getter; }
+    /** 部位の表示を変える */
+    function setLayerVisible(id, visible);
+
+    /**
+     * 口の開きを渡す。話している間は毎フレーム呼ぶ
+     * @param open 開き 0〜1
+     * @param form 形 -1 ( すぼめる ) 〜 1 ( 横に広げる )
+     */
+    function setMouth(open, form = 0);
+
+    /**
+     * 指定した向きを見続ける
+     * @param x 左右 -1〜1
+     * @param y 上下 -1〜1 ( 上が正 )
+     */
+    function lookAt(x, y);
+    /**
+     * 指定した点 ( マウスの位置など ) を見る
+     */
+    function pointer(x, y, on = true);
+    /** lookAt / pointer をやめる */
+    function lookAway();
+
+    /**
+     * 髪の房などを突いて揺らす ( 揺れる房を持つモデルだけ )
+     * @return 揺れたものの数
+     */
+    function poke(x, y, strength = 1);
+    /**
+     * 頬を押したり引いたりする ( 対応するモデルだけ )
+     * @param phase "down" / "move" / "up" / "cancel"
+     * @return 頬をつかんでいれば真
+     */
+    function touch(phase, x, y);
+    /** その点にある部位の id の配列を、手前から順に得る */
+    function hitTest(x, y);
+    /**
+     * 小物などを付ける位置を得る
+     * @param name "head" / "eyes" / "crown" / "body"
+     * @return %[x, y, angle ( 度 ), scale ( 基準の幅 )]。無ければ void
+     */
+    function getAnchor(name);
+
+    /** 待機の動き ( 瞬き・呼吸・視線など ) をするか */
+    property idle { getter; setter; }
+    /** 目を閉じて休んでいるか */
+    property away { getter; setter; }
+    /** 視線の追い方。真 ( 既定 ) なら目が先に動き頭は控えめ、偽なら頭ごと向く */
+    property attend { getter; setter; }
+    /** 体の動きの量 0〜1 */
+    property bodyMotion { getter; setter; }
+    /** 話しているときの頭の動きの量。0 で口だけ動く */
+    property talkMotion { getter; setter; }
+    /** 話しているときに体を弾ませるか */
+    property talkBounce { getter; setter; }
+    /** 揺れの量の倍率 */
+    property physicsScale { getter; setter; }
+};

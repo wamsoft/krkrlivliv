@@ -1,0 +1,6 @@
+{
+  "entries": [
+    { "name": "LivLiv Player", "group": "plugin:krkrlivliv", "license": "Apache-2.0", "file": "texts/livliv-player.txt" },
+    { "name": "libwebp",       "group": "plugin:krkrlivliv", "license": "BSD-3-Clause", "file": "texts/libwebp.txt" }
+  ]
+}

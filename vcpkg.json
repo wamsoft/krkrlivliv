@@ -1,0 +1,13 @@
+{
+  "name": "krkrlivliv",
+  "version": "1.0.0",
+  "dependencies": [
+    "libpng",
+    {
+      "name": "libwebp",
+      "default-features": false
+    },
+    "picojson",
+    "zlib"
+  ]
+}
